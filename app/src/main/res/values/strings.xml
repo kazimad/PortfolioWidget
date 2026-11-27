@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Портфель</string>
+    <string name="widget_name">Котировки портфеля</string>
+    <string name="widget_description">BTC и ETF из портфеля, обновление раз в час</string>
+</resources>
