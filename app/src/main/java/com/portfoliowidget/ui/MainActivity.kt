@@ -1,12 +1,19 @@
 package com.portfoliowidget.ui
 
-import android.os.Build
 import android.os.Bundle
+import com.portfoliowidget.widget.PortfolioWidget
+import com.portfoliowidget.data.ThemeSettings
+import com.portfoliowidget.data.ThemeMode
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.activity.SystemBarStyle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -44,10 +51,6 @@ import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -72,32 +75,29 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-val Up = Color(0xFF2E7D32)
-val Down = Color(0xFFD32F2F)
 private val seriesColors = listOf(
-    Color(0xFFF7931A), Color(0xFF1E88E5), Color(0xFF8E24AA),
-    Color(0xFF00897B), Color(0xFFE53935), Color(0xFF6D4C41),
+    Color(0xFFF7931A), Color(0xFF3B82F6), Color(0xFFA855F7),
+    Color(0xFF14B8A6), Color(0xFFEF4444), Color(0xFFEAB308),
 )
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent { AppTheme { PortfolioScreen() } }
+        setContent {
+            val stored by ThemeSettings.flow(this).collectAsStateWithLifecycle()
+            val mode = stored ?: ThemeMode.SYSTEM
+            val dark = isDark(mode)
+            LaunchedEffect(dark) {
+                val bars = if (dark) {
+                    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+            }
+            AppTheme(dark) { PortfolioScreen(themeMode = mode) }
+        }
     }
-}
-
-@Composable
-fun AppTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
-    val ctx = LocalContext.current
-    val scheme = when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-        dark -> darkColorScheme()
-        else -> lightColorScheme()
-    }
-    MaterialTheme(colorScheme = scheme, content = content)
 }
 
 private enum class Preset(val label: String, val date: (LocalDate) -> LocalDate) {
@@ -111,9 +111,10 @@ private enum class Preset(val label: String, val date: (LocalDate) -> LocalDate)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PortfolioScreen(vm: MainViewModel = viewModel()) {
+fun PortfolioScreen(themeMode: ThemeMode, vm: MainViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     var pickDate by remember { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
     val today = LocalDate.now()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -130,6 +131,28 @@ fun PortfolioScreen(vm: MainViewModel = viewModel()) {
                         }
                     }) { Icon(Icons.Filled.Add, "Добавить виджет") }
                     IconButton(onClick = vm::refresh) { Icon(Icons.Filled.Refresh, "Обновить") }
+                    Box {
+                        IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, "Тема") }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            Text(
+                                "Тема",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            )
+                            ThemeMode.entries.forEach { m ->
+                                DropdownMenuItem(
+                                    text = { Text(m.label) },
+                                    leadingIcon = { RadioButton(selected = m == themeMode, onClick = null) },
+                                    onClick = {
+                                        menuOpen = false
+                                        ThemeSettings.set(context, m)
+                                        scope.launch { PortfolioWidget.redraw(context) }
+                                    },
+                                )
+                            }
+                        }
+                    }
                 },
             )
         },
@@ -225,7 +248,7 @@ private fun SummaryCard(items: List<AssetHistory>, eurUsd: Double?) {
                     )
                     Text(
                         "${Format.money(delta, "USD", signed = true)}  (${Format.pct(pct)})",
-                        color = if (delta >= 0) Up else Down,
+                        color = if (delta >= 0) LocalMarketColors.current.up else LocalMarketColors.current.down,
                         fontWeight = FontWeight.Medium,
                     )
                 }
@@ -246,7 +269,7 @@ private fun SummaryCard(items: List<AssetHistory>, eurUsd: Double?) {
                     Text(Format.money(value, cur), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     Text(
                         "${Format.money(delta, cur, signed = true)}  (${Format.pct(pct)})",
-                        color = if (delta >= 0) Up else Down,
+                        color = if (delta >= 0) LocalMarketColors.current.up else LocalMarketColors.current.down,
                         fontWeight = FontWeight.Medium,
                     )
                 }
@@ -283,7 +306,7 @@ private fun ComparisonCard(items: List<AssetHistory>) {
 
 @Composable
 private fun AssetCard(h: AssetHistory) {
-    val color = if (h.changeAbs >= 0) Up else Down
+    val color = if (h.changeAbs >= 0) LocalMarketColors.current.up else LocalMarketColors.current.down
     val cur = h.asset.currency
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {

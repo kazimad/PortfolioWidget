@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+  <defs>
+    <radialGradient id="bg8" gradientUnits="userSpaceOnUse" cx="54" cy="40" r="80"><stop offset="0" stop-color="#047857"/><stop offset="1" stop-color="#022C22"/></radialGradient>
+  </defs>
+  <g id="background">
+    <rect x="0" y="0" width="108" height="108" fill="url(#bg8)"/>
+  </g>
+  <g id="foreground">
+    <path d="M30,67 A8,3.2 0 0 0 46,67 V72 A8,3.2 0 0 1 30,72 Z" fill="#D97706"/>
+    <path d="M30,70.8 A8,3.2 0 0 0 46,70.8" fill="none" stroke="#B45309" stroke-width="0.9"/>
+    <path d="M30,62 A8,3.2 0 0 0 46,62 V67 A8,3.2 0 0 1 30,67 Z" fill="#D97706"/>
+    <path d="M30,65.8 A8,3.2 0 0 0 46,65.8" fill="none" stroke="#B45309" stroke-width="0.9"/>
+    <path d="M30,62 A8,3.2 0 1 0 46,62 A8,3.2 0 1 0 30,62 Z" fill="#FCD34D"/>
+    <path d="M33.4,62 A4.6,1.7 0 1 0 42.6,62 A4.6,1.7 0 1 0 33.4,62 Z" fill="none" stroke="#F59E0B" stroke-width="1.2"/>
+    <path d="M46,67 A8,3.2 0 0 0 62,67 V72 A8,3.2 0 0 1 46,72 Z" fill="#D97706"/>
+    <path d="M46,70.8 A8,3.2 0 0 0 62,70.8" fill="none" stroke="#B45309" stroke-width="0.9"/>
+    <path d="M46,62 A8,3.2 0 0 0 62,62 V67 A8,3.2 0 0 1 46,67 Z" fill="#D97706"/>
+    <path d="M46,65.8 A8,3.2 0 0 0 62,65.8" fill="none" stroke="#B45309" stroke-width="0.9"/>
+    <path d="M46,57 A8,3.2 0 0 0 62,57 V62 A8,3.2 0 0 1 46,62 Z" fill="#D97706"/>
+    <path d="M46,60.8 A8,3.2 0 0 0 62,60.8" fill="none" stroke="#B45309" stroke-width="0.9"/>
+    <path d="M46,52 A8,3.2 0 0 0 62,52 V57 A8,3.2 0 0 1 46,57 Z" fill="#D97706"/>
+    <path d="M46,55.8 A8,3.2 0 0 0 62,55.8" fill="none" stroke="#B45309" stroke-width="0.9"/>
+    <path d="M46,52 A8,3.2 0 1 0 62,52 A8,3.2 0 1 0 46,52 Z" fill="#FCD34D"/>
+    <path d="M49.4,52 A4.6,1.7 0 1 0 58.6,52 A4.6,1.7 0 1 0 49.4,52 Z" fill="none" stroke="#F59E0B" stroke-width="1.2"/>
+    <path d="M62,67 A8,3.2 0 0 0 78,67 V72 A8,3.2 0 0 1 62,72 Z" fill="#D97706"/>
+    <path d="M62,70.8 A8,3.2 0 0 0 78,70.8" fill="none" stroke="#B45309" stroke-width="0.9"/>
+    <path d="M62,62 A8,3.2 0 0 0 78,62 V67 A8,3.2 0 0 1 62,67 Z" fill="#D97706"/>
+    <path d="M62,65.8 A8,3.2 0 0 0 78,65.8" fill="none" stroke="#B45309" stroke-width="0.9"/>
+    <path d="M62,57 A8,3.2 0 0 0 78,57 V62 A8,3.2 0 0 1 62,62 Z" fill="#D97706"/>
+    <path d="M62,60.8 A8,3.2 0 0 0 78,60.8" fill="none" stroke="#B45309" stroke-width="0.9"/>
+    <path d="M62,52 A8,3.2 0 0 0 78,52 V57 A8,3.2 0 0 1 62,57 Z" fill="#D97706"/>
+    <path d="M62,55.8 A8,3.2 0 0 0 78,55.8" fill="none" stroke="#B45309" stroke-width="0.9"/>
+    <path d="M62,47 A8,3.2 0 0 0 78,47 V52 A8,3.2 0 0 1 62,52 Z" fill="#D97706"/>
+    <path d="M62,50.8 A8,3.2 0 0 0 78,50.8" fill="none" stroke="#B45309" stroke-width="0.9"/>
+    <path d="M62,42 A8,3.2 0 0 0 78,42 V47 A8,3.2 0 0 1 62,47 Z" fill="#D97706"/>
+    <path d="M62,45.8 A8,3.2 0 0 0 78,45.8" fill="none" stroke="#B45309" stroke-width="0.9"/>
+    <path d="M62,42 A8,3.2 0 1 0 78,42 A8,3.2 0 1 0 62,42 Z" fill="#FCD34D"/>
+    <path d="M65.4,42 A4.6,1.7 0 1 0 74.6,42 A4.6,1.7 0 1 0 65.4,42 Z" fill="none" stroke="#F59E0B" stroke-width="1.2"/>
+  </g>
+</svg>

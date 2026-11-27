@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+  <defs>
+    <radialGradient id="bg3" gradientUnits="userSpaceOnUse" cx="54" cy="54" r="76"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FDE7C8"/></radialGradient>
+    <linearGradient id="coin3" gradientUnits="userSpaceOnUse" x1="30" y1="30" x2="72" y2="72"><stop offset="0" stop-color="#FFB547"/><stop offset="1" stop-color="#E8770A"/></linearGradient>
+  </defs>
+  <g id="background">
+    <rect x="0" y="0" width="108" height="108" fill="url(#bg3)"/>
+  </g>
+  <g id="foreground">
+    <circle cx="51" cy="52.5" r="25" fill="#C2410C" fill-opacity="0.25"/>
+    <circle cx="51" cy="51" r="25" fill="url(#coin3)"/>
+    <circle cx="51" cy="51" r="21" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.5"/>
+    <path d="M43,38 V64 M40,38 H54 A6.5,6.5 0 0 1 54,51 H43 M43,51 H56 A6.5,6.5 0 0 1 56,64 H40" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M47.5,33 V38 M53.5,33 V38 M47.5,64 V69 M53.5,64 V69" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+    <circle cx="70" cy="70" r="10" fill="#FFF7ED"/>
+    <circle cx="70" cy="70" r="8" fill="#16A34A"/>
+    <path d="M70,74.5 V66.5 M66.5,69.5 L70,66 L73.5,69.5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+  <defs>
+    <radialGradient id="bg2" gradientUnits="userSpaceOnUse" cx="54" cy="40" r="80"><stop offset="0" stop-color="#1E293B"/><stop offset="1" stop-color="#020617"/></radialGradient>
+  </defs>
+  <g id="background">
+    <rect x="0" y="0" width="108" height="108" fill="url(#bg2)"/>
+    <path d="M0,36 H108" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1"/>
+    <path d="M0,54 H108" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1"/>
+    <path d="M0,72 H108" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1"/>
+  </g>
+  <g id="foreground">
+    <path d="M34,54 V78" stroke="#22C55E" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="29.5" y="60" width="9" height="12" rx="1.5" fill="#22C55E"/>
+    <path d="M47,50 V70" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="42.5" y="55" width="9" height="10" rx="1.5" fill="#EF4444"/>
+    <path d="M60,40 V66" stroke="#22C55E" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="55.5" y="45" width="9" height="15" rx="1.5" fill="#22C55E"/>
+    <path d="M73,31 V57" stroke="#22C55E" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="68.5" y="35" width="9" height="17" rx="1.5" fill="#22C55E"/>
+  </g>
+</svg>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Портфель icons</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --fg:#1f2937; --muted:#6b7280; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111318; --card:#1c1f26; --fg:#e5e7eb; --muted:#9ca3af; } }
+  body { margin:0; padding:24px 16px; background:var(--bg); color:var(--fg); font:14px/1.4 system-ui, sans-serif; }
+  h1 { font-size:20px; margin:0 0 16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:16px; }
+  .card { background:var(--card); border-radius:14px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { font-size:15px; margin:0 0 10px; }
+  .row { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  /* Show the 72/108 visible viewport of an adaptive icon, then mask. */
+  .icon { overflow:hidden; position:relative; flex:none; }
+  .icon img { position:absolute; width:150%; height:150%; left:-25%; top:-25%; }
+  .s96 { width:96px; height:96px; } .s48 { width:48px; height:48px; }
+  .circle { border-radius:50%; }
+  .squircle.s96 { border-radius:22px; } .squircle.s48 { border-radius:11px; }
+  .note { color:var(--muted); margin:0 0 16px; }
+</style>
+</head>
+<body>
+<h1>Портфель — launcher icon concepts</h1>
+<p class="note">Each icon shown as circle and rounded-square masks at 96px and 48px (cropped to the 72/108 adaptive-icon viewport).</p>
+<div class="grid" id="grid"></div>
+<script>
+  const names = ["Trend arrow","Candlesticks","Bitcoin coin","Allocation donut","Growth bars",
+                 "Gold area chart","Monogram П","Coin stacks","Widget tiles","All-World globe"];
+  const grid = document.getElementById("grid");
+  names.forEach((name, i) => {
+    const n = String(i + 1).padStart(2, "0");
+    const icon = (shape, size) =>
+      `<div class="icon ${shape} s${size}"><img src="icon_${n}.svg" alt="${name}"></div>`;
+    grid.insertAdjacentHTML("beforeend",
+      `<div class="card"><h2>${i + 1}. ${name}</h2><div class="row">` +
+      icon("circle", 96) + icon("squircle", 96) + icon("circle", 48) + icon("squircle", 48) +
+      `</div></div>`);
+  });
+</script>
+</body>
+</html>

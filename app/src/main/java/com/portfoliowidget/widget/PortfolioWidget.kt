@@ -9,7 +9,9 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.ColorFilter
 import androidx.glance.Image
+import androidx.glance.color.ColorProvider as DayNightColorProvider
 import androidx.glance.ImageProvider
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionStartActivity
@@ -48,16 +50,38 @@ import com.portfoliowidget.data.Portfolio
 import com.portfoliowidget.data.QuoteStore
 import com.portfoliowidget.data.RefreshScheduler
 import com.portfoliowidget.data.Snapshot
+import com.portfoliowidget.data.ThemeMode
+import com.portfoliowidget.data.ThemeSettings
+import com.portfoliowidget.ui.Palette
 import com.portfoliowidget.ui.MainActivity
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val BG = Color(0xFF1C1F24)
-private val TEXT = Color(0xFFECEFF4)
-private val MUTED = Color(0xFF8A919C)
-private val UP = Color(0xFF4CAF50)
-private val DOWN = Color(0xFFEF5350)
+/** Widget colors; for "system" mode each one switches with the launcher's day/night setting. */
+private class WidgetColors(
+    val bg: ColorProvider,
+    val text: ColorProvider,
+    val muted: ColorProvider,
+    val up: ColorProvider,
+    val down: ColorProvider,
+) {
+    companion object {
+        private fun pick(mode: ThemeMode, light: Color, dark: Color): ColorProvider = when (mode) {
+            ThemeMode.SYSTEM -> DayNightColorProvider(day = light, night = dark)
+            ThemeMode.LIGHT -> ColorProvider(light)
+            ThemeMode.DARK -> ColorProvider(dark)
+        }
+
+        fun of(mode: ThemeMode) = WidgetColors(
+            bg = pick(mode, Palette.Light.surface, Palette.Dark.surface),
+            text = pick(mode, Palette.Light.text, Palette.Dark.text),
+            muted = pick(mode, Palette.Light.muted, Palette.Dark.muted),
+            up = pick(mode, Palette.Light.up, Palette.Dark.up),
+            down = pick(mode, Palette.Light.down, Palette.Dark.down),
+        )
+    }
+}
 
 class PortfolioWidget : GlanceAppWidget() {
 
@@ -65,21 +89,24 @@ class PortfolioWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val stored = QuoteStore(context).snapshotJson()
+        val storedTheme = ThemeSettings.get(context).name
         provideContent {
             val prefs = currentState<Preferences>()
             val snapshot = Snapshot.fromJson(prefs[SNAPSHOT_KEY] ?: stored)
-            Content(snapshot)
+            val mode = ThemeMode.entries.firstOrNull { it.name == (prefs[THEME_KEY] ?: storedTheme) }
+                ?: ThemeMode.SYSTEM
+            Content(snapshot, WidgetColors.of(mode))
         }
     }
 
     @Composable
-    private fun Content(snapshot: Snapshot?) {
+    private fun Content(snapshot: Snapshot?, c: WidgetColors) {
         Column(
             modifier = GlanceModifier
                 .fillMaxSize()
                 .appWidgetBackground()
                 .cornerRadius(20.dp)
-                .background(BG)
+                .background(c.bg)
                 .padding(horizontal = 14.dp, vertical = 10.dp)
                 .clickable(actionStartActivity<MainActivity>()),
         ) {
@@ -89,17 +116,18 @@ class PortfolioWidget : GlanceAppWidget() {
             ) {
                 Text(
                     text = "Портфель",
-                    style = TextStyle(color = ColorProvider(TEXT), fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(color = c.text, fontSize = 15.sp, fontWeight = FontWeight.Bold),
                 )
                 Spacer(GlanceModifier.defaultWeight())
                 Text(
                     text = snapshot?.let { timeFormat.format(Date(it.updatedAtMillis)) } ?: "—",
-                    style = TextStyle(color = ColorProvider(MUTED), fontSize = 11.sp),
+                    style = TextStyle(color = c.muted, fontSize = 11.sp),
                 )
                 Spacer(GlanceModifier.width(6.dp))
                 Image(
                     provider = ImageProvider(R.drawable.ic_refresh),
                     contentDescription = "Обновить",
+                    colorFilter = ColorFilter.tint(c.muted),
                     modifier = GlanceModifier.size(20.dp).clickable(actionRunCallback<RefreshAction>()),
                 )
             }
@@ -108,7 +136,7 @@ class PortfolioWidget : GlanceAppWidget() {
             if (snapshot == null) {
                 Text(
                     text = "Загрузка котировок…",
-                    style = TextStyle(color = ColorProvider(MUTED), fontSize = 13.sp),
+                    style = TextStyle(color = c.muted, fontSize = 13.sp),
                 )
                 return@Column
             }
@@ -118,9 +146,9 @@ class PortfolioWidget : GlanceAppWidget() {
                 val q = quotes[asset.symbol] ?: return@forEach
                 val pct = q.dayChangePct
                 val color = when {
-                    pct == null -> MUTED
-                    pct >= 0 -> UP
-                    else -> DOWN
+                    pct == null -> c.muted
+                    pct >= 0 -> c.up
+                    else -> c.down
                 }
                 Row(
                     modifier = GlanceModifier.fillMaxWidth().padding(vertical = 3.dp),
@@ -128,17 +156,17 @@ class PortfolioWidget : GlanceAppWidget() {
                 ) {
                     Text(
                         text = asset.ticker,
-                        style = TextStyle(color = ColorProvider(TEXT), fontSize = 14.sp, fontWeight = FontWeight.Medium),
+                        style = TextStyle(color = c.text, fontSize = 14.sp, fontWeight = FontWeight.Medium),
                         modifier = GlanceModifier.defaultWeight(),
                     )
                     Text(
                         text = Format.price(q.price) + " " + Format.currencySymbol(asset.currency),
-                        style = TextStyle(color = ColorProvider(TEXT), fontSize = 14.sp, textAlign = TextAlign.End),
+                        style = TextStyle(color = c.text, fontSize = 14.sp, textAlign = TextAlign.End),
                         modifier = GlanceModifier.width(110.dp),
                     )
                     Text(
                         text = pct?.let { Format.pct(it) } ?: "—",
-                        style = TextStyle(color = ColorProvider(color), fontSize = 13.sp, textAlign = TextAlign.End),
+                        style = TextStyle(color = color, fontSize = 13.sp, textAlign = TextAlign.End),
                         modifier = GlanceModifier.width(72.dp),
                     )
                 }
@@ -148,17 +176,25 @@ class PortfolioWidget : GlanceAppWidget() {
 
     companion object {
         val SNAPSHOT_KEY = stringPreferencesKey("snapshot")
+        val THEME_KEY = stringPreferencesKey("theme")
         private val timeFormat = SimpleDateFormat("dd.MM HH:mm", Locale.getDefault())
 
-        /** Writes the new snapshot into every placed widget and redraws them. */
-        suspend fun push(context: Context, snapshot: Snapshot) {
+        /** Writes the new snapshot and current theme into every placed widget and redraws them. */
+        suspend fun push(context: Context, snapshot: Snapshot?) {
             val widget = PortfolioWidget()
-            val json = snapshot.toJson()
+            val json = snapshot?.toJson()
+            val theme = ThemeSettings.get(context).name
             GlanceAppWidgetManager(context).getGlanceIds(PortfolioWidget::class.java).forEach { id ->
-                updateAppWidgetState(context, id) { it[SNAPSHOT_KEY] = json }
+                updateAppWidgetState(context, id) {
+                    if (json != null) it[SNAPSHOT_KEY] = json
+                    it[THEME_KEY] = theme
+                }
                 widget.update(context, id)
             }
         }
+
+        /** Redraws placed widgets with the stored quotes, e.g. after the theme changed. */
+        suspend fun redraw(context: Context) = push(context, QuoteStore(context).snapshot())
     }
 }
 
