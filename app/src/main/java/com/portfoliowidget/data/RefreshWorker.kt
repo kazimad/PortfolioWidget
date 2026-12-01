@@ -23,7 +23,7 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val store = QuoteStore(applicationContext)
         val old = store.snapshot()?.quotes.orEmpty().associateBy { it.symbol }
 
-        val symbols = Portfolio.assets.map { it.symbol } + Portfolio.EURUSD
+        val symbols = Portfolio.assets.map { it.symbol }
         val fetched = coroutineScope {
             symbols.map { symbol ->
                 async {

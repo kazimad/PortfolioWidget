@@ -68,7 +68,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import com.portfoliowidget.data.Format
-import com.portfoliowidget.data.Portfolio
 import com.portfoliowidget.widget.PortfolioWidgetReceiver
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -187,7 +186,6 @@ fun PortfolioScreen(themeMode: ThemeMode, vm: MainViewModel = viewModel()) {
             }
 
             if (state.items.isNotEmpty()) {
-                item { SummaryCard(state.items, state.eurUsd) }
                 item { ComparisonCard(state.items) }
             }
             items(state.items, key = { it.asset.symbol }) { AssetCard(it) }
@@ -222,59 +220,6 @@ fun PortfolioScreen(themeMode: ThemeMode, vm: MainViewModel = viewModel()) {
             },
             dismissButton = { TextButton(onClick = { pickDate = false }) { Text("Отмена") } },
         ) { DatePicker(pickerState) }
-    }
-}
-
-@Composable
-private fun SummaryCard(items: List<AssetHistory>, eurUsd: Double?) {
-    val held = items.filter { it.asset.quantity > 0 }
-    val byCurrency = held.groupBy { it.asset.currency }
-    if (byCurrency.isEmpty()) return
-    val rates = held.map { Portfolio.toUsd(it.asset.currency, eurUsd) }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (rates.none { it == null }) {
-                val total = held.indices.sumOf { held[it].positionValue * rates[it]!! }
-                val delta = held.indices.sumOf { held[it].positionDelta * rates[it]!! }
-                val base = total - delta
-                val pct = if (base != 0.0) delta / base * 100 else 0.0
-                Text("Итого в долларах", style = MaterialTheme.typography.titleMedium)
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "≈ " + Format.money(total, "USD"),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        "${Format.money(delta, "USD", signed = true)}  (${Format.pct(pct)})",
-                        color = if (delta >= 0) LocalMarketColors.current.up else LocalMarketColors.current.down,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
-                Text(
-                    "EUR/USD ${String.format(java.util.Locale.US, "%.4f", eurUsd ?: 1.0)} · евро-позиции пересчитаны по текущему курсу",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(4.dp))
-            }
-            Text("По валютам", style = MaterialTheme.typography.titleSmall)
-            byCurrency.forEach { (cur, list) ->
-                val value = list.sumOf { it.positionValue }
-                val delta = list.sumOf { it.positionDelta }
-                val base = value - delta
-                val pct = if (base != 0.0) delta / base * 100 else 0.0
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(Format.money(value, cur), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                    Text(
-                        "${Format.money(delta, cur, signed = true)}  (${Format.pct(pct)})",
-                        color = if (delta >= 0) LocalMarketColors.current.up else LocalMarketColors.current.down,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
-            }
-        }
     }
 }
 
@@ -326,15 +271,6 @@ private fun AssetCard(h: AssetHistory) {
                     "(${if (h.changeAbs >= 0) "+" else "−"}${Format.price(kotlin.math.abs(h.changeAbs))})",
                 style = MaterialTheme.typography.bodySmall,
             )
-            if (h.asset.quantity > 0) {
-                val qty = if (h.asset.quantity % 1.0 == 0.0) h.asset.quantity.toLong().toString() else h.asset.quantity.toString()
-                Text(
-                    "Позиция $qty шт: ${Format.money(h.positionValue, cur)}, " +
-                        "изменение ${Format.money(h.positionDelta, cur, signed = true)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = color,
-                )
-            }
             Spacer(Modifier.height(8.dp))
             PriceChart(
                 points = h.points,

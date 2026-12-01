@@ -11,6 +11,7 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.ColorFilter
 import androidx.glance.Image
+import androidx.glance.LocalSize
 import androidx.glance.color.ColorProvider as DayNightColorProvider
 import androidx.glance.ImageProvider
 import androidx.glance.action.ActionParameters
@@ -101,13 +102,20 @@ class PortfolioWidget : GlanceAppWidget() {
 
     @Composable
     private fun Content(snapshot: Snapshot?, c: WidgetColors) {
+        // Scale text to the widget's actual size so rows fill it with no empty space.
+        val size = LocalSize.current
+        val rows = Portfolio.assets.size
+        val rowHeight = (size.height.value - 44f) / rows
+        val font = (rowHeight * 0.62f).coerceIn(11f, 15f)
+        val pctWidth = (font * 4.4f).dp
+
         Column(
             modifier = GlanceModifier
                 .fillMaxSize()
                 .appWidgetBackground()
-                .cornerRadius(20.dp)
+                .cornerRadius(18.dp)
                 .background(c.bg)
-                .padding(horizontal = 14.dp, vertical = 10.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
                 .clickable(actionStartActivity<MainActivity>()),
         ) {
             Row(
@@ -116,22 +124,22 @@ class PortfolioWidget : GlanceAppWidget() {
             ) {
                 Text(
                     text = "Портфель",
-                    style = TextStyle(color = c.text, fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(color = c.text, fontSize = (font + 0.5f).sp, fontWeight = FontWeight.Bold),
                 )
                 Spacer(GlanceModifier.defaultWeight())
                 Text(
-                    text = snapshot?.let { timeFormat.format(Date(it.updatedAtMillis)) } ?: "—",
-                    style = TextStyle(color = c.muted, fontSize = 11.sp),
+                    text = snapshot?.let { updatedLabel(it.updatedAtMillis) } ?: "—",
+                    style = TextStyle(color = c.muted, fontSize = 10.sp),
                 )
-                Spacer(GlanceModifier.width(6.dp))
+                Spacer(GlanceModifier.width(4.dp))
                 Image(
                     provider = ImageProvider(R.drawable.ic_refresh),
                     contentDescription = "Обновить",
                     colorFilter = ColorFilter.tint(c.muted),
-                    modifier = GlanceModifier.size(20.dp).clickable(actionRunCallback<RefreshAction>()),
+                    modifier = GlanceModifier.size(18.dp).clickable(actionRunCallback<RefreshAction>()),
                 )
             }
-            Spacer(GlanceModifier.height(6.dp))
+            Spacer(GlanceModifier.height(2.dp))
 
             if (snapshot == null) {
                 Text(
@@ -151,33 +159,39 @@ class PortfolioWidget : GlanceAppWidget() {
                     else -> c.down
                 }
                 Row(
-                    modifier = GlanceModifier.fillMaxWidth().padding(vertical = 3.dp),
+                    modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = asset.ticker,
-                        style = TextStyle(color = c.text, fontSize = 14.sp, fontWeight = FontWeight.Medium),
+                        style = TextStyle(color = c.text, fontSize = font.sp, fontWeight = FontWeight.Medium),
                         modifier = GlanceModifier.defaultWeight(),
                     )
                     Text(
                         text = Format.price(q.price) + " " + Format.currencySymbol(asset.currency),
-                        style = TextStyle(color = c.text, fontSize = 14.sp, textAlign = TextAlign.End),
-                        modifier = GlanceModifier.width(110.dp),
+                        style = TextStyle(color = c.text, fontSize = font.sp, textAlign = TextAlign.End),
                     )
                     Text(
                         text = pct?.let { Format.pct(it) } ?: "—",
-                        style = TextStyle(color = color, fontSize = 13.sp, textAlign = TextAlign.End),
-                        modifier = GlanceModifier.width(72.dp),
+                        style = TextStyle(color = color, fontSize = (font - 1f).sp, textAlign = TextAlign.End),
+                        modifier = GlanceModifier.width(pctWidth),
                     )
                 }
             }
         }
     }
 
+    private fun updatedLabel(millis: Long): String {
+        val today = SimpleDateFormat("yyyyMMdd", Locale.getDefault())
+        val sameDay = today.format(Date(millis)) == today.format(Date())
+        return if (sameDay) clockFormat.format(Date(millis)) else timeFormat.format(Date(millis))
+    }
+
     companion object {
         val SNAPSHOT_KEY = stringPreferencesKey("snapshot")
         val THEME_KEY = stringPreferencesKey("theme")
         private val timeFormat = SimpleDateFormat("dd.MM HH:mm", Locale.getDefault())
+        private val clockFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
 
         /** Writes the new snapshot and current theme into every placed widget and redraws them. */
         suspend fun push(context: Context, snapshot: Snapshot?) {

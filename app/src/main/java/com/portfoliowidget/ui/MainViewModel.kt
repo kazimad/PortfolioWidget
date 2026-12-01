@@ -29,8 +29,6 @@ data class AssetHistory(
     val basePrice: Double get() = basePoint.close
     val changeAbs: Double get() = currentPrice - basePrice
     val changePct: Double get() = if (basePrice == 0.0) 0.0 else changeAbs / basePrice * 100
-    val positionDelta: Double get() = asset.quantity * changeAbs
-    val positionValue: Double get() = asset.quantity * currentPrice
 }
 
 data class UiState(
@@ -38,7 +36,6 @@ data class UiState(
     val loading: Boolean = false,
     val items: List<AssetHistory> = emptyList(),
     val failed: List<Asset> = emptyList(),
-    val eurUsd: Double? = null,
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -69,7 +66,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         loadJob = viewModelScope.launch {
             val from = date.atStartOfDay().toEpochSecond(ZoneOffset.UTC)
             val to = System.currentTimeMillis() / 1000
-            val fx = async { runCatching { YahooApi.quote(Portfolio.EURUSD).price }.getOrNull() }
             val results = Portfolio.assets.map { asset ->
                 async {
                     asset to runCatching {
@@ -84,7 +80,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     loading = false,
                     items = results.mapNotNull { r -> r.second },
                     failed = results.filter { r -> r.second == null }.map { r -> r.first },
-                    eurUsd = fx.await() ?: it.eurUsd,
                 )
             }
         }
